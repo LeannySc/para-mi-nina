@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para ti, mi niña hermosa</title>
+<style>
+:root{--bg:#06020c;--fg:#ffe1ee;color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+button{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#b81f5c;color:var(--fg);border:0;border-radius:30px;padding:12px 22px;font:italic bold 16px Georgia,serif}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="b" hidden>Ver mi corazón ❤️</button>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),btn=document.getElementById('b');
+const TITULO='Para ti, mi niña hermosa';
+const FRASES=['Eres lo más hermoso que me ha pasado.','Tu sonrisa ilumina todo mi mundo.','Eres mi lugar seguro y mi paz.','Me encanta absolutamente todo de ti.','Eres mi persona favorita en el universo.','Gracias por existir, mi niña preciosa.','Cada día a tu lado es un regalo.','Te quiero más de lo que puedo explicar.'];
+const COL=['#ff5096','#ff2d5f','#ffafd2','#ffd700','#b455ff','#00dcff'];
+const TAU=Math.PI*2,rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0];
+const curva=t=>[16*Math.sin(t)**3,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))];
+let W,H,img,buf,zb;
+function medir(){const d=Math.min(devicePixelRatio||1,1.5);W=cv.width=innerWidth*d|0;H=cv.height=innerHeight*d|0;img=g.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W*H)}
+addEventListener('resize',medir);medir();
+
+// ---------- ramo 3D: cada punto es x,y,z,nx,ny,nz,r,g,b ----------
+const P=[];
+const add=(p,n,c)=>{const l=Math.hypot(...n)||1;P.push(p[0],p[1],p[2],n[0]/l,n[1]/l,n[2]/l,c[0],c[1],c[2])};
+const sum=(...v)=>[0,1,2].map(i=>v.reduce((s,[a,k])=>s+a[i]*k,0));
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function base(e){let a=cruz(e,Math.abs(e[2])<.9?[0,0,1]:[1,0,0]);const l=Math.hypot(...a);a=a.map(v=>v/l);return[a,cruz(e,a)]}
+function lirio(o,e){const[a,b]=base(e);for(let k=0;k<6;k++){const an=k*TAU/6,d=sum([a,Math.cos(an)],[b,Math.sin(an)]),s=cruz(e,d),L=k%2?.46:.4;
+ for(let i=0;i<650;i++){const u=rnd(),v=rnd(1,-1),h=.22*Math.sin(u*2.3)-.1*u**3+.05*v*v;
+  let c=mix([190,20,95],[255,225,235],Math.min(1,Math.max(0,Math.abs(v)*1.1+u*.25-.25)));if(u<.6&&rnd()<.07)c=[110,0,45];
+  add(sum([o,1],[d,u*L],[s,v*.14*Math.sin(Math.PI*u**.8)],[e,h]),sum([e,1],[d,-.5]),c)}
+ for(let i=0;i<60;i++){const t=rnd();add(sum([o,1],[e,.33*t],[d,.12*t]),e,t>.86?[200,90,20]:[215,230,150])}}}
+function rosa(o,e,col){const[a,b]=base(e);for(let k=0;k<14;k++){const q=k/13;
+ for(let i=0;i<170;i++){const u=rnd(),v=rnd(1,-1),an=k*2.4+v*(1.5-.5*q),d=sum([a,Math.cos(an)],[b,Math.sin(an)]),r=(.03+.21*q)*(.6+.4*u)+.05*q*u**3,h=u*(.19-.07*q)*(1-.3*v*v)-.1*q;
+  add(sum([o,1],[d,r],[e,h]),sum([e,.3+q],[d,.8]),col.map(c=>Math.min(255,c*(.55+.55*u))))}}}
+for(let i=0;i<34;i++){const y=1-.92*(i+.5)/34,an=i*2.39996,r=Math.sqrt(1-y*y),e=[r*Math.cos(an),y,r*Math.sin(an)],o=[e[0],.45+e[1]*.85,e[2]];
+ i%3?rosa(o,e,[[235,110,145],[240,215,180],[200,65,110],[250,175,190]][i%4]):lirio(o,e)}
+for(let i=0;i<22000;i++){const a=rnd(TAU),t=rnd(),y=-1.15+t*(1.77+.16*Math.abs(Math.sin(a*4))),r=.16+1.04*t**.85+.05*Math.sin(a*16)*t;
+ add([r*Math.cos(a),y,r*Math.sin(a)],[Math.cos(a),-.5,Math.sin(a)],t>.975?[255,232,238]:mix([205,95,135],[250,185,205],t))}
+for(let i=0;i<4000;i++){const a=rnd(TAU),t=rnd(),r=.16+.32*t+.04*Math.sin(a*12)*t;add([r*Math.cos(a),-1.15-.45*t,r*Math.sin(a)],[Math.cos(a),.4,Math.sin(a)],mix([200,90,130],[245,170,195],t))}
+for(let i=0;i<1500;i++){const a=rnd(TAU),w=rnd(.05,-.05),c=[250,240,225];add([.21*Math.cos(a),-1.15+w,.21*Math.sin(a)],[Math.cos(a),0,Math.sin(a)],c);
+ for(const s of[-1,1]){add([s*(.19-.19*Math.cos(a)),-1.15+.13*Math.sin(a)+w,.26],[0,.2,1],c);const u=rnd();add([s*.28*u+w,-1.17-.42*u,.26+.2*u],[0,.2,1],c)}}
+const N=P.length/9,INI=Float32Array.from({length:N*3},()=>rnd(2,-2));
+
+function ramo(t){buf.fill(0xff0c0206);zb.fill(-99);
+ const gi=t*.45,cs=Math.cos(gi),sn=Math.sin(gi),ci=Math.cos(.42),si=Math.sin(.42);
+ const z0=1+.6*Math.max(0,Math.sin(((t%16)/16-.5)*TAU))**2,esc=Math.min(W/2.9,H/4.3)*z0,tam=Math.max(2,Math.ceil(esc/75));
+ for(let i=0;i<N;i++){const j=i*9;let k=(t-(P[j+1]+1.6)*.9-(i%97)/97)/2;k=k<0?0:k>1?1:k*k*(3-2*k);
+  const x=INI[i*3]+(P[j]-INI[i*3])*k,y=INI[i*3+1]+(P[j+1]-INI[i*3+1])*k,z=INI[i*3+2]+(P[j+2]-INI[i*3+2])*k;
+  const xr=cs*x+sn*z,zr0=-sn*x+cs*z,yr=ci*y-si*zr0,zr=si*y+ci*zr0;
+  const nx=cs*P[j+3]+sn*P[j+5],nz0=-sn*P[j+3]+cs*P[j+5],ny=ci*P[j+4]-si*nz0,nz=si*P[j+4]+ci*nz0;
+  const luz=.45+.6*Math.abs(-.3*nx+.5*ny+.8*nz),f=esc*5/Math.max(1,5-zr);
+  const sx=W/2+xr*f|0,sy=H/2-(yr-.3*(z0-1))*f|0;
+  if(sx<0||sy<0||sx>=W-tam||sy>=H-tam)continue;
+  const c=0xff000000|Math.min(255,P[j+8]*luz)<<16|Math.min(255,P[j+7]*luz)<<8|Math.min(255,P[j+6]*luz);
+  for(let a=0;a<tam;a++)for(let b=0;b<tam;b++){const q=(sy+b)*W+sx+a;if(zr>zb[q]){zb[q]=zr;buf[q]=c}}}
+ g.putImageData(img,0,0)}
+
+function cora(x,y,s,c){g.fillStyle=c;g.beginPath();for(let i=0;i<30;i++){const[a,b]=curva(i*TAU/30);g.lineTo(x+a*s,y+b*s)}g.fill()}
+function txt(m,y,s,c='#fff'){g.font=`italic bold ${s}px Georgia,serif`;g.textAlign='center';g.fillStyle=c;
+ let l='';const ls=[];for(const p of m.split(' ')){if(l&&g.measureText(l+p).width>W*.9){ls.push(l);l=''}l+=p+' '}ls.push(l);
+ ls.forEach((v,i)=>g.fillText(v.trim(),W/2,y+i*s*1.25))}
+function mariposa(t,u){const x=W/2+Math.cos(t*.6)*W*.34,y=H*.27+Math.sin(t*1.3)*H*.07,a=.25+.75*Math.abs(Math.sin(t*7));
+ for(const s of[-1,1])for(const[ox,oy,r]of[[14,-7,15],[10,9,10]])for(const[f,c]of[[1,'#14286e'],[.75,'#288cff'],[.4,'#a0e1ff']]){g.fillStyle=c;g.beginPath();g.ellipse(x+s*ox*a*u,y+oy*u,r*f*a*u,r*.8*f*u,0,0,TAU);g.fill()}}
+
+const fondo=Array.from({length:40},()=>({x:rnd(),y:rnd(),v:rnd(.09,.03),s:rnd(.7,.3),c:pick(COL)}));
+const corazonP=Array.from({length:480},(_,i)=>({x:rnd(1.4,-.4),y:rnd(1.4,-.4),p:curva(i*TAU/480),c:pick(COL)}));
+let chispas=[],escena=0,t=0,antes=0,prox=0;
+function boom(x,y){const c=pick(COL);for(let i=0;i<30;i++){const[a,b]=curva(i*TAU/30);chispas.push({x,y,vx:a*.2,vy:b*.2,v:1.2,c})}}
+cv.addEventListener('pointerdown',e=>{if(!escena){escena=1;t=0;btn.hidden=false}else boom(e.clientX*W/innerWidth,e.clientY*H/innerHeight)});
+btn.onclick=()=>{escena=escena==1?2:1;t=0;chispas=[];btn.textContent=escena==1?'Ver mi corazón ❤️':'Ver tus flores 🌸'};
+
+function cuadro(ms){const dt=Math.min((ms-antes)/1000,.1);antes=ms;t+=dt;const u=Math.min(W,H)/400,s=ms/1000;
+ if(escena==1)ramo(t);else{g.fillStyle='#06020c';g.fillRect(0,0,W,H)}
+ for(const f of fondo){f.y+=(escena==2?-1:1)*f.v*dt;f.y=(f.y+1)%1;cora(f.x*W+Math.sin(s+f.v*90)*8*u,f.y*H,f.s*u*.6,f.c)}
+ if(!escena){cora(W/2,H*.43,(6+.6*Math.max(0,Math.sin(s*5)))*u,'#ff2d5f');txt('Tengo algo para ti...',H*.68,24*u);txt('(toca la pantalla)',H*.75,17*u,'#ffafd2')}
+ else{
+  if(escena==1)mariposa(t,u);else{
+   const lat=1+.055*Math.sin(s*3.2),E=Math.min(W/38,H/55),k=1-Math.pow(.07,dt*1.5);
+   for(const p of corazonP){const tx=W/2+p.p[0]*E,ty=H*.45+p.p[1]*E;let x=p.x*W,y=p.y*H;x+=(tx-x)*k;y+=(ty-y)*k;p.x=x/W;p.y=y/H;
+    g.fillStyle=p.c;g.beginPath();g.arc(W/2+(x-W/2)*lat,H*.45+(y-H*.45)*lat,2.4*u,0,TAU);g.fill()}
+   for(let i=0;i<6;i++){const a=s*.7+i*TAU/6;cora(W/2+Math.cos(a)*W*.43,H*.45+Math.sin(a)*H*.24,.6*u,COL[i])}}
+  txt(TITULO,H*.07,22*u,'#ffdceb');
+  const i=Math.floor(t/5)%FRASES.length;txt(FRASES[i].slice(0,(t%5)*22|0),H*.79,20*u);
+  if(t>5&&(prox-=dt)<0){prox=2.4;boom(rnd(W*.85,W*.15),rnd(H*.4,H*.15))}}
+ for(const c of chispas){c.x+=c.vx*u;c.y+=c.vy*u;c.vy+=.03;c.v-=dt;if(c.v>0)cora(c.x,c.y,.3*c.v*u,c.c)}
+ chispas=chispas.filter(c=>c.v>0);requestAnimationFrame(cuadro)}
+requestAnimationFrame(cuadro);
+</script>
+</body>
+</html>
